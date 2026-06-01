@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Transactions — e-NdaGabon{% endblock %}
+
+{% block content %}
+<div style="max-width:600px;margin:40px auto;padding:20px;">
+
+    <h2>💳 Finaliser une transaction</h2>
+
+    <div style="background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+
+        <label>Nom complet</label>
+        <input type="text" style="width:100%;padding:10px;margin-bottom:10px;">
+
+        <label>Numéro Airtel Money</label>
+        <input type="text" value="074212398" style="width:100%;padding:10px;margin-bottom:10px;">
+
+        <label>Montant (FCFA)</label>
+        <input type="number" style="width:100%;padding:10px;margin-bottom:10px;">
+
+        <label>Type de transaction</label>
+        <select style="width:100%;padding:10px;margin-bottom:15px;">
+            <option>Achat maison</option>
+            <option>Achat terrain</option>
+            <option>Location</option>
+        </select>
+
+        <button class="btn" style="width:100%;">Payer avec Airtel Money</button>
+
+        <p style="margin-top:10px;font-size:12px;color:gray;">
+            ⚠️ Paiement simulé (on peut connecter une API plus tard)
+        </p>
+
+    </div>
+</div>
+{% endblock %}

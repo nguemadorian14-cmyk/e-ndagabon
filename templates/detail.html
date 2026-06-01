@@ -1,0 +1,547 @@
+cat > /mnt/user-data/outputs/templates/detail.html << 'HTMLEOF'
+{% extends "base.html" %}
+{% block title %}{{ maison.titre }} — e-NdaGabon{% endblock %}
+
+{% block extra_styles %}
+<style>
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.05);} }
+
+/* ── BREADCRUMB ── */
+.breadcrumb { background:var(--forest); padding:16px 24px; }
+.breadcrumb-inner { max-width:1200px; margin:0 auto; color:rgba(255,255,255,.6); font-size:.85rem; }
+.breadcrumb-inner a { color:var(--gold-light); text-decoration:none; }
+.breadcrumb-inner a:hover { color:var(--white); }
+
+/* ── GALLERY ── */
+.gallery-section { background:#000; }
+.gallery-main-wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+
+.gallery-grid {
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    grid-template-rows:280px 200px;
+    gap:4px; border-radius:0 0 20px 20px; overflow:hidden;
+}
+
+.gallery-cell { position:relative; overflow:hidden; background:linear-gradient(135deg,var(--forest-mid),var(--forest-light)); display:flex; align-items:center; justify-content:center; font-size:3rem; color:rgba(255,255,255,.2); cursor:pointer; }
+.gallery-cell img { width:100%; height:100%; object-fit:cover; transition:transform .4s; }
+.gallery-cell:hover img { transform:scale(1.05); }
+.gallery-main { grid-row:1/3; }
+.gallery-btn-all { position:absolute; bottom:16px; right:16px; background:rgba(255,255,255,.9); color:var(--forest); font-weight:700; font-size:.82rem; padding:8px 16px; border-radius:10px; cursor:pointer; border:none; transition:all .2s; }
+.gallery-btn-all:hover { background:var(--white); transform:scale(1.05); }
+
+/* VIDEO BADGE */
+.video-badge { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.7); color:white; width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.6rem; cursor:pointer; transition:all .2s; border:3px solid rgba(255,255,255,.5); }
+.video-badge:hover { background:var(--gold); color:var(--forest); transform:translate(-50%,-50%) scale(1.1); }
+
+/* ── MODAL VIDEO ── */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:9999; align-items:center; justify-content:center; }
+.modal-overlay.active { display:flex; }
+.modal-content { width:90%; max-width:900px; background:#000; border-radius:16px; overflow:hidden; position:relative; }
+.modal-content iframe, .modal-content video { width:100%; aspect-ratio:16/9; border:none; }
+.modal-close { position:absolute; top:12px; right:12px; background:rgba(255,255,255,.15); color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:1.2rem; cursor:pointer; z-index:10; transition:background .2s; }
+.modal-close:hover { background:rgba(255,255,255,.3); }
+
+/* ── VISITE 360 MODAL ── */
+.modal-360 { display:none; position:fixed; inset:0; background:rgba(0,0,0,.95); z-index:9999; align-items:center; justify-content:center; flex-direction:column; }
+.modal-360.active { display:flex; }
+.modal-360-inner { width:95%; max-width:1000px; position:relative; }
+.tour-360 { width:100%; height:500px; border-radius:16px; overflow:hidden; background:linear-gradient(135deg,#0f2419,#2d5a3d); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:16px; color:white; position:relative; cursor:grab; }
+.tour-360:active { cursor:grabbing; }
+.tour-360 .compass { font-size:4rem; animation:pulse 2s infinite; }
+.tour-360 p { opacity:.7; font-size:.9rem; }
+.tour-hotspot { position:absolute; width:36px; height:36px; background:rgba(201,168,76,.8); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700; color:var(--forest); cursor:pointer; transition:transform .2s; border:2px solid white; }
+.tour-hotspot:hover { transform:scale(1.3); }
+.tour-nav { display:flex; gap:12px; justify-content:center; margin-top:16px; }
+.tour-nav button { background:rgba(255,255,255,.15); color:white; border:1px solid rgba(255,255,255,.3); padding:10px 20px; border-radius:10px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background .2s; }
+.tour-nav button:hover { background:rgba(255,255,255,.3); }
+.tour-nav button.active { background:var(--gold); color:var(--forest); border-color:var(--gold); font-weight:700; }
+
+/* ── DETAIL CONTENT ── */
+.detail-layout { max-width:1200px; margin:0 auto; padding:40px 24px 80px; display:grid; grid-template-columns:1fr 380px; gap:48px; align-items:start; }
+
+/* LEFT */
+.detail-tags { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.tag { font-size:.75rem; font-weight:700; padding:4px 12px; border-radius:100px; text-transform:uppercase; letter-spacing:.4px; }
+.tag-vente { background:#d1fae5; color:#065f46; }
+.tag-location { background:#dbeafe; color:#1e40af; }
+.tag-type { background:#fef3c7; color:#92400e; }
+.tag-verifie { background:#d1fae5; color:#065f46; }
+.tag-meuble { background:#f3e8ff; color:#7e22ce; }
+
+.detail-title { font-family:'Playfair Display',serif; font-size:2.2rem; color:var(--forest); margin-bottom:8px; line-height:1.2; }
+.detail-location { color:var(--text-muted); font-size:1rem; margin-bottom:8px; }
+.detail-rating { display:flex; align-items:center; gap:8px; margin-bottom:28px; }
+.rating-stars { color:#f59e0b; }
+.rating-count { color:var(--text-muted); font-size:.88rem; }
+
+/* META GRID */
+.meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:16px; background:var(--cream); border-radius:16px; padding:24px; margin-bottom:32px; }
+.meta-item { text-align:center; }
+.meta-val { font-size:1.4rem; font-weight:700; color:var(--forest); }
+.meta-lbl { font-size:.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.4px; margin-top:4px; }
+
+/* SECTION BLOCKS */
+.d-section { margin-bottom:36px; padding-bottom:36px; border-bottom:1px solid var(--border); }
+.d-section:last-child { border-bottom:none; }
+.d-section h3 { font-family:'Playfair Display',serif; font-size:1.25rem; color:var(--forest); margin-bottom:16px; }
+
+/* EQUIPEMENTS */
+.equip-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+.equip-item { display:flex; align-items:center; gap:10px; padding:12px; background:var(--cream); border-radius:10px; font-size:.88rem; color:var(--text); }
+
+/* SHARE */
+.share-bar { display:flex; gap:10px; flex-wrap:wrap; }
+.share-btn { display:flex; align-items:center; gap:8px; padding:10px 18px; border-radius:10px; font-size:.88rem; font-weight:600; cursor:pointer; border:none; transition:all .2s; text-decoration:none; font-family:'DM Sans',sans-serif; }
+.share-whatsapp { background:#25d366; color:white; }
+.share-whatsapp:hover { background:#128c7e; }
+.share-facebook { background:#1877f2; color:white; }
+.share-copy { background:var(--cream); color:var(--text); border:1px solid var(--border); }
+.share-copy:hover { background:var(--border); }
+
+/* MAP */
+.map-box { height:220px; background:linear-gradient(135deg,#e8f5e9,#c8e6c9); border-radius:14px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; color:var(--forest-light); position:relative; overflow:hidden; }
+.map-box .map-pin { font-size:2.5rem; }
+.map-box p { font-size:.9rem; font-weight:500; }
+
+/* REVIEWS */
+.review-item { background:var(--cream); border-radius:14px; padding:20px; margin-bottom:14px; }
+.review-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.review-user { display:flex; align-items:center; gap:10px; }
+.review-avatar { width:38px; height:38px; border-radius:50%; background:var(--forest); color:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; }
+.review-name { font-weight:600; font-size:.9rem; }
+.review-date { font-size:.75rem; color:var(--text-muted); }
+.review-stars { color:#f59e0b; }
+.review-text { color:var(--text-muted); font-size:.9rem; line-height:1.7; }
+
+.review-form { background:var(--cream); border-radius:14px; padding:24px; margin-top:20px; }
+.review-form h4 { margin-bottom:16px; color:var(--forest); font-family:'Playfair Display',serif; }
+.star-picker { display:flex; gap:8px; margin-bottom:16px; }
+.star-picker span { font-size:1.8rem; cursor:pointer; opacity:.4; transition:opacity .2s,transform .2s; }
+.star-picker span:hover, .star-picker span.active { opacity:1; transform:scale(1.2); }
+.rf-input { width:100%; padding:12px 16px; border:1.5px solid var(--border); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:.92rem; background:var(--white); outline:none; margin-bottom:12px; resize:vertical; transition:border-color .2s; }
+.rf-input:focus { border-color:var(--forest-light); }
+
+/* ── SIDEBAR ── */
+.sidebar { position:sticky; top:90px; display:flex; flex-direction:column; gap:20px; }
+
+.price-card { background:var(--white); border-radius:20px; box-shadow:0 8px 40px rgba(26,58,42,.12); padding:28px; border:1px solid var(--border); }
+.price-top { display:flex; align-items:baseline; gap:8px; margin-bottom:4px; }
+.price-main { font-family:'Playfair Display',serif; font-size:2.2rem; color:var(--forest); font-weight:700; }
+.price-label { color:var(--text-muted); font-size:.85rem; }
+.price-old { color:var(--text-muted); text-decoration:line-through; font-size:.9rem; }
+.promo-badge { display:inline-block; background:#fee2e2; color:#dc2626; font-size:.78rem; font-weight:700; padding:3px 10px; border-radius:8px; margin-bottom:16px; }
+
+.price-card .cta-btn { display:block; width:100%; text-align:center; padding:15px; font-size:1rem; font-weight:700; margin-bottom:10px; border-radius:12px; text-decoration:none; transition:all .2s; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; }
+.cta-reserver { background:var(--forest); color:white; }
+.cta-reserver:hover { background:var(--forest-light); transform:translateY(-2px); box-shadow:0 6px 20px rgba(26,58,42,.3); }
+.cta-contact { background:var(--gold); color:var(--forest); }
+.cta-contact:hover { background:var(--gold-light); transform:translateY(-2px); }
+.cta-favori { background:var(--cream); color:var(--text); border:1.5px solid var(--border); }
+.cta-favori:hover { border-color:var(--forest); }
+
+.price-info { font-size:.82rem; color:var(--text-muted); text-align:center; line-height:1.6; margin-top:12px; }
+
+/* AGENCE CARD */
+.agence-card { background:var(--white); border-radius:20px; box-shadow:var(--card-shadow); padding:24px; }
+.agence-card h4 { font-family:'Playfair Display',serif; color:var(--forest); margin-bottom:16px; font-size:1rem; }
+.agence-row { display:flex; align-items:center; gap:14px; }
+.agence-avatar { width:52px; height:52px; border-radius:50%; background:var(--forest); color:var(--gold); display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:700; flex-shrink:0; }
+.agence-name { font-weight:700; color:var(--forest); }
+.agence-badge { font-size:.75rem; color:var(--text-muted); }
+.agence-verified { color:#065f46; font-size:.78rem; font-weight:600; }
+
+/* PAYMENT CARD */
+.payment-card { background:var(--white); border-radius:20px; box-shadow:var(--card-shadow); padding:24px; }
+.payment-card h4 { font-family:'Playfair Display',serif; color:var(--forest); margin-bottom:16px; font-size:1rem; }
+.payment-methods { display:flex; flex-direction:column; gap:10px; }
+.pay-method { display:flex; align-items:center; gap:12px; padding:12px; border:1.5px solid var(--border); border-radius:12px; cursor:pointer; transition:all .2s; }
+.pay-method:hover { border-color:var(--forest); background:var(--cream); }
+.pay-method.selected { border-color:var(--forest); background:#f0f7f2; }
+.pay-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+.pay-airtel { background:#fee2e2; }
+.pay-moov { background:#dbeafe; }
+.pay-card { background:#f3f4f6; }
+.pay-paypal { background:#eff6ff; }
+.pay-name { font-weight:600; font-size:.88rem; }
+.pay-desc { font-size:.75rem; color:var(--text-muted); }
+.pay-radio { margin-left:auto; width:18px; height:18px; accent-color:var(--forest); }
+
+.btn-pay { width:100%; padding:14px; background:linear-gradient(135deg,var(--forest),var(--forest-light)); color:white; border:none; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; margin-top:14px; transition:all .2s; }
+.btn-pay:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(26,58,42,.3); }
+
+/* PAYMENT SUCCESS MODAL */
+.pay-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:9999; align-items:center; justify-content:center; }
+.pay-modal.active { display:flex; }
+.pay-modal-inner { background:var(--white); border-radius:24px; padding:48px 36px; text-align:center; max-width:400px; width:90%; animation:fadeUp .4s ease; }
+.pay-success-icon { font-size:4rem; margin-bottom:16px; }
+.pay-modal-inner h3 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--forest); margin-bottom:8px; }
+.pay-modal-inner p { color:var(--text-muted); font-size:.9rem; margin-bottom:24px; line-height:1.6; }
+.pay-ref { background:var(--cream); border-radius:10px; padding:12px; font-family:monospace; font-size:1rem; color:var(--forest); font-weight:700; margin-bottom:24px; }
+
+@media(max-width:900px) {
+    .gallery-grid { grid-template-columns:1fr; grid-template-rows:280px; }
+    .gallery-grid > *:not(.gallery-main) { display:none; }
+    .gallery-main { grid-row:1; }
+    .detail-layout { grid-template-columns:1fr; }
+    .sidebar { position:static; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+    <div class="breadcrumb-inner">
+        <a href="/">Accueil</a> › <a href="/maisons">Biens</a> › {{ maison.titre }}
+    </div>
+</div>
+
+<!-- GALLERY -->
+<div class="gallery-section">
+    <div class="gallery-main-wrap">
+        <div class="gallery-grid">
+            <!-- PHOTO PRINCIPALE -->
+            <div class="gallery-cell gallery-main">
+                {% if maison.photos %}
+                    <img src="{{ url_for('static', filename=maison.photos[0].url) }}" alt="{{ maison.titre }}">
+                {% else %}🏠{% endif %}
+                <button class="gallery-btn-all" onclick="document.getElementById('modal360').classList.add('active')">🔄 Visite 360°</button>
+            </div>
+            <!-- PHOTO 2 -->
+            <div class="gallery-cell" onclick="document.getElementById('modalVideo').classList.add('active')" style="cursor:pointer;">
+                {% if maison.photos and maison.photos|length > 1 %}
+                    <img src="{{ url_for('static', filename=maison.photos[1].url) }}" alt="">
+                {% else %}<div style="background:linear-gradient(135deg,#1a3a2a,#2d5a3d);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">🎬</div>{% endif %}
+                <div class="video-badge">▶</div>
+            </div>
+            <!-- PHOTO 3 -->
+            <div class="gallery-cell">
+                {% if maison.photos and maison.photos|length > 2 %}
+                    <img src="{{ url_for('static', filename=maison.photos[2].url) }}" alt="">
+                {% else %}<div style="background:linear-gradient(135deg,#2d5a3d,#3d7a52);width:100%;height:100%;display:flex;align-items:center;justify-content:center;">📸</div>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VIDEO -->
+<div class="modal-overlay" id="modalVideo">
+    <div class="modal-content">
+        <button class="modal-close" onclick="document.getElementById('modalVideo').classList.remove('active')">✕</button>
+        {% if maison.video_url %}
+            <iframe src="{{ maison.video_url }}" allowfullscreen></iframe>
+        {% else %}
+        <div style="aspect-ratio:16/9;background:linear-gradient(135deg,#0f2419,#1a3a2a);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:white;">
+            <div style="font-size:4rem;">🎬</div>
+            <p style="opacity:.7;">Vidéo à venir pour ce bien</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- MODAL VISITE 360° -->
+<div class="modal-360" id="modal360">
+    <div class="modal-360-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="color:white;font-family:'Playfair Display',serif;">🔄 Visite virtuelle 360° — {{ maison.titre }}</h3>
+            <button class="modal-close" style="position:static;" onclick="document.getElementById('modal360').classList.remove('active')">✕</button>
+        </div>
+        <div class="tour-360" id="tour360" onmousedown="startDrag(event)" onmousemove="doDrag(event)" onmouseup="stopDrag()">
+            <div class="compass">🧭</div>
+            <p>Faites glisser pour explorer</p>
+            <div class="tour-hotspot" style="top:30%;left:40%;" title="Salon">🛋️</div>
+            <div class="tour-hotspot" style="top:50%;left:70%;" title="Cuisine">🍳</div>
+            <div class="tour-hotspot" style="top:60%;left:25%;" title="Chambre">🛏️</div>
+            <div class="tour-hotspot" style="top:20%;left:65%;" title="Jardin">🌿</div>
+        </div>
+        <div class="tour-nav">
+            <button class="active" onclick="setRoom(this,'Salon')">🛋️ Salon</button>
+            <button onclick="setRoom(this,'Cuisine')">🍳 Cuisine</button>
+            <button onclick="setRoom(this,'Chambre')">🛏️ Chambre</button>
+            <button onclick="setRoom(this,'Extérieur')">🌿 Extérieur</button>
+        </div>
+    </div>
+</div>
+
+<!-- DETAIL LAYOUT -->
+<div class="detail-layout">
+
+    <!-- ══ COLONNE GAUCHE ══ -->
+    <div>
+        <div class="detail-tags">
+            {% if maison.type_offre %}<span class="tag tag-{{ maison.type_offre }}">{{ maison.type_offre }}</span>{% endif %}
+            {% if maison.type_bien %}<span class="tag tag-type">{{ maison.type_bien }}</span>{% endif %}
+            <span class="tag tag-verifie">✓ Vérifié</span>
+        </div>
+
+        <h1 class="detail-title">{{ maison.titre }}</h1>
+        <p class="detail-location">📍 {{ maison.ville }}{% if maison.quartier %}, {{ maison.quartier }}{% endif %}</p>
+
+        <div class="detail-rating">
+            <span class="rating-stars">
+                {% if maison.avis %}
+                    {% set avg = (maison.avis|map(attribute='note')|sum / maison.avis|length)|round(1) %}
+                    {% for i in range(avg|int) %}⭐{% endfor %}
+                    {{ avg }}/5
+                {% else %}
+                    ☆☆☆☆☆ Soyez le premier à noter
+                {% endif %}
+            </span>
+            {% if maison.avis %}<span class="rating-count">({{ maison.avis|length }} avis)</span>{% endif %}
+        </div>
+
+        <!-- META GRID -->
+        <div class="meta-grid">
+            {% if maison.chambres %}<div class="meta-item"><div class="meta-val">{{ maison.chambres }}</div><div class="meta-lbl">Chambres</div></div>{% endif %}
+            <div class="meta-item"><div class="meta-val">🇬🇦</div><div class="meta-lbl">Gabon</div></div>
+            {% if maison.avis %}<div class="meta-item"><div class="meta-val">{{ (maison.avis|map(attribute='note')|sum / maison.avis|length)|round(1) }}⭐</div><div class="meta-lbl">Note</div></div>{% endif %}
+            <div class="meta-item"><div class="meta-val">✓</div><div class="meta-lbl">Vérifié</div></div>
+        </div>
+
+        <!-- DESCRIPTION -->
+        {% if maison.description %}
+        <div class="d-section">
+            <h3>📋 Description</h3>
+            <p style="color:var(--text-muted);line-height:1.8;">{{ maison.description }}</p>
+        </div>
+        {% endif %}
+
+        <!-- EQUIPEMENTS -->
+        <div class="d-section">
+            <h3>✅ Équipements & services</h3>
+            <div class="equip-grid">
+                <div class="equip-item">🌊 Eau courante</div>
+                <div class="equip-item">⚡ Électricité</div>
+                <div class="equip-item">🌐 WiFi disponible</div>
+                <div class="equip-item">🚗 Parking</div>
+                <div class="equip-item">🔒 Sécurité 24h</div>
+                <div class="equip-item">❄️ Climatisation</div>
+                <div class="equip-item">🛡️ Gardiennage</div>
+                <div class="equip-item">🌿 Jardin</div>
+            </div>
+        </div>
+
+        <!-- LOCALISATION -->
+        <div class="d-section">
+            <h3>🗺️ Localisation</h3>
+            <div class="map-box">
+                <div class="map-pin">📍</div>
+                <p><strong>{{ maison.ville }}{% if maison.quartier %}, {{ maison.quartier }}{% endif %}</strong></p>
+                <p style="font-size:.8rem;opacity:.7;">Gabon, Afrique Centrale</p>
+                {% if maison.latitude and maison.longitude %}
+                <p style="font-size:.75rem;opacity:.5;">{{ maison.latitude }}, {{ maison.longitude }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- PARTAGE -->
+        <div class="d-section">
+            <h3>📤 Partager ce bien</h3>
+            <div class="share-bar">
+                <a href="https://wa.me/?text=Découvrez ce bien sur e-NdaGabon : {{ maison.titre }} à {{ maison.ville }} — {{ request.url }}" target="_blank" class="share-btn share-whatsapp">💬 WhatsApp</a>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url }}" target="_blank" class="share-btn share-facebook">👍 Facebook</a>
+                <button class="share-btn share-copy" onclick="copyLink()">🔗 Copier le lien</button>
+            </div>
+        </div>
+
+        <!-- AVIS -->
+        <div class="d-section">
+            <h3>⭐ Avis clients ({{ maison.avis|length }})</h3>
+
+            {% for a in maison.avis %}
+            <div class="review-item">
+                <div class="review-hdr">
+                    <div class="review-user">
+                        <div class="review-avatar">{{ a.user[0]|upper }}</div>
+                        <div>
+                            <div class="review-name">{{ a.user }}</div>
+                            <div class="review-date">Client vérifié ✓</div>
+                        </div>
+                    </div>
+                    <div class="review-stars">{{ '⭐' * a.note }}</div>
+                </div>
+                <p class="review-text">{{ a.commentaire }}</p>
+            </div>
+            {% else %}
+            <p style="color:var(--text-muted);font-size:.9rem;">Aucun avis pour l'instant. Soyez le premier !</p>
+            {% endfor %}
+
+            {% if session.get('user') %}
+            <form method="POST" action="/avis/{{ maison.id }}" class="review-form">
+                <h4>Laisser un avis</h4>
+                <div class="star-picker" id="starPicker">
+                    <span onclick="setStar(1)" data-val="1">⭐</span>
+                    <span onclick="setStar(2)" data-val="2">⭐</span>
+                    <span onclick="setStar(3)" data-val="3">⭐</span>
+                    <span onclick="setStar(4)" data-val="4">⭐</span>
+                    <span onclick="setStar(5)" data-val="5">⭐</span>
+                </div>
+                <input type="hidden" name="note" id="noteVal" value="5">
+                <textarea class="rf-input" name="commentaire" rows="3" placeholder="Votre expérience avec ce bien..." required></textarea>
+                <button type="submit" class="btn">Publier mon avis</button>
+            </form>
+            {% else %}
+            <p style="margin-top:16px;font-size:.9rem;color:var(--text-muted);">
+                <a href="/login" style="color:var(--forest-light);font-weight:600;">Connectez-vous</a> pour laisser un avis.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ══ SIDEBAR DROITE ══ -->
+    <div class="sidebar">
+
+        <!-- PRIX & CTA -->
+        <div class="price-card">
+            <div class="promo-badge">🔥 Offre spéciale — 1 mois offert</div>
+            <div class="price-top">
+                <div class="price-main">{{ "{:,}".format(maison.prix) }} FCFA</div>
+            </div>
+            <div class="price-label">{% if maison.type_offre == 'location' %}par mois{% else %}prix de vente{% endif %}</div>
+
+            {% if session.get('user') %}
+            <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+                <a href="/reserver/{{ maison.id }}" class="cta-btn cta-reserver">📅 Réserver maintenant</a>
+                <button class="cta-btn cta-contact" onclick="document.getElementById('payModal').classList.add('active')">💳 Payer en ligne</button>
+                {% if deja_favori %}
+                <a href="#" class="cta-btn cta-favori">❤️ Dans vos favoris</a>
+                {% else %}
+                <a href="/favori/{{ maison.id }}" class="cta-btn cta-favori">🤍 Ajouter aux favoris</a>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="margin-top:20px;">
+                <a href="/login" class="cta-btn cta-reserver" style="display:block;text-align:center;text-decoration:none;">Connectez-vous pour réserver</a>
+            </div>
+            {% endif %}
+
+            <p class="price-info">🔒 Paiement 100% sécurisé<br>✅ Confirmation instantanée<br>🔄 Annulation possible sous 48h</p>
+        </div>
+
+        <!-- AGENCE -->
+        {% if maison.agence %}
+        <div class="agence-card">
+            <h4>🏢 Agence immobilière</h4>
+            <div class="agence-row">
+                <div class="agence-avatar">{{ maison.agence[0]|upper }}</div>
+                <div>
+                    <div class="agence-name">{{ maison.agence }}</div>
+                    <div class="agence-badge">Agence partenaire</div>
+                    <div class="agence-verified">✓ Identité vérifiée</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- PAIEMENT MOBILE -->
+        <div class="payment-card">
+            <h4>💳 Choisir un moyen de paiement</h4>
+            <div class="payment-methods">
+                <label class="pay-method selected">
+                    <div class="pay-icon pay-airtel">📱</div>
+                    <div><div class="pay-name">Airtel Money</div><div class="pay-desc">Paiement mobile Gabon</div></div>
+                    <input type="radio" name="paiement" class="pay-radio" value="airtel" checked>
+                </label>
+                <label class="pay-method">
+                    <div class="pay-icon pay-moov">📱</div>
+                    <div><div class="pay-name">Moov Money</div><div class="pay-desc">Paiement mobile Gabon</div></div>
+                    <input type="radio" name="paiement" class="pay-radio" value="moov">
+                </label>
+                <label class="pay-method">
+                    <div class="pay-icon pay-card">💳</div>
+                    <div><div class="pay-name">Carte bancaire</div><div class="pay-desc">Visa / Mastercard</div></div>
+                    <input type="radio" name="paiement" class="pay-radio" value="carte">
+                </label>
+                <label class="pay-method">
+                    <div class="pay-icon pay-paypal">🌐</div>
+                    <div><div class="pay-name">PayPal</div><div class="pay-desc">Paiement international</div></div>
+                    <input type="radio" name="paiement" class="pay-radio" value="paypal">
+                </label>
+            </div>
+            <button class="btn-pay" onclick="simulatePay()">🔐 Payer {{ "{:,}".format(maison.prix) }} FCFA</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL PAIEMENT SUCCESS -->
+<div class="pay-modal" id="payModal">
+    <div class="pay-modal-inner">
+        <div class="pay-success-icon">✅</div>
+        <h3>Paiement initié !</h3>
+        <p>Votre demande de paiement a été envoyée. Vous allez recevoir une confirmation sur votre téléphone.</p>
+        <div class="pay-ref" id="payRef">REF: NDA-XXXXXX</div>
+        <button class="btn" onclick="document.getElementById('payModal').classList.remove('active')">Fermer</button>
+    </div>
+</div>
+
+<script>
+// ── STAR PICKER ──
+function setStar(val) {
+    document.getElementById('noteVal').value = val;
+    document.querySelectorAll('#starPicker span').forEach((s,i) => {
+        s.classList.toggle('active', i < val);
+        s.style.opacity = i < val ? '1' : '0.4';
+    });
+}
+setStar(5);
+
+// ── COPY LINK ──
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href);
+    alert('Lien copié !');
+}
+
+// ── SIMULATE PAYMENT ──
+function simulatePay() {
+    const methods = { airtel:'Airtel Money', moov:'Moov Money', carte:'Carte bancaire', paypal:'PayPal' };
+    const selected = document.querySelector('input[name="paiement"]:checked')?.value || 'airtel';
+    const ref = 'NDA-' + Math.random().toString(36).substr(2,6).toUpperCase();
+    document.getElementById('payRef').textContent = 'REF: ' + ref + ' — ' + methods[selected];
+    document.getElementById('payModal').classList.add('active');
+}
+
+// ── PAY METHOD SELECT ──
+document.querySelectorAll('.pay-method').forEach(m => {
+    m.addEventListener('click', () => {
+        document.querySelectorAll('.pay-method').forEach(x => x.classList.remove('selected'));
+        m.classList.add('selected');
+    });
+});
+
+// ── 360 DRAG ──
+let dragging = false, startX = 0, currentAngle = 0;
+function startDrag(e) { dragging = true; startX = e.clientX; }
+function stopDrag() { dragging = false; }
+function doDrag(e) {
+    if (!dragging) return;
+    const delta = e.clientX - startX;
+    currentAngle = (currentAngle + delta * 0.3) % 360;
+    document.querySelector('.tour-360 .compass').style.transform = `rotate(${currentAngle}deg)`;
+    startX = e.clientX;
+}
+
+// ── ROOM SWITCH ──
+function setRoom(btn, room) {
+    document.querySelectorAll('.tour-nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const emojis = { Salon:'🛋️', Cuisine:'🍳', Chambre:'🛏️', Extérieur:'🌿' };
+    document.querySelector('.tour-360 .compass').textContent = emojis[room] || '🧭';
+}
+
+// ── CLOSE MODALS ON ESC ──
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay,.modal-360,.pay-modal').forEach(m => m.classList.remove('active'));
+    }
+});
+</script>
+
+{% endblock %}
+HTMLEOF
+Sortie
+
+exit code 0

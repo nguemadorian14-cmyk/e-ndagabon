@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}e-NdaGabon{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --forest: #1a3a2a;
+            --forest-mid: #2d5a3d;
+            --forest-light: #3d7a52;
+            --gold: #c9a84c;
+            --gold-light: #e8c96a;
+            --cream: #faf7f0;
+            --white: #ffffff;
+            --text: #1a1a1a;
+            --text-muted: #6b7280;
+            --border: #e5e0d5;
+            --card-shadow: 0 4px 24px rgba(26,58,42,0.10);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 48px;
+            height: 70px;
+            background: var(--forest);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+
+        .navbar .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            letter-spacing: 0.5px;
+            text-decoration: none;
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 8px; }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover { background: rgba(255,255,255,0.1); color: var(--gold-light); }
+
+        .nav-links .btn-nav {
+            background: var(--gold);
+            color: var(--forest) !important;
+            font-weight: 600;
+            padding: 8px 20px;
+        }
+
+        .nav-links .btn-nav:hover { background: var(--gold-light); }
+
+        .nav-user {
+            display: flex; align-items: center; gap: 8px;
+            color: var(--gold-light);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ── BOUTONS ── */
+        .btn {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--forest);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--forest);
+            border: 2px solid var(--forest);
+        }
+
+        .btn-outline:hover { background: var(--forest); color: var(--white); }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover { background: #b91c1c; }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--forest);
+            color: rgba(255,255,255,0.8);
+            padding: 60px 48px 32px;
+            margin-top: 80px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto 40px;
+        }
+
+        .footer-grid h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+        }
+
+        .footer-grid p { font-size: 0.9rem; line-height: 1.7; color: rgba(255,255,255,0.6); }
+
+        .footer-grid a {
+            display: block;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .footer-grid a:hover { color: var(--gold-light); }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* ── ALERTS ── */
+        .alert {
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+
+        /* ── PAGE WRAPPER ── */
+        .page { padding-top: 70px; min-height: calc(100vh - 70px); }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 20px; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .nav-links .hide-mobile { display: none; }
+        }
+    </style>
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <a href="/" class="logo">🏠 e-NdaGabon</a>
+    <div class="nav-links">
+        <a href="/" class="hide-mobile">Accueil</a>
+        <a href="/maisons" class="hide-mobile">Biens</a>
+        <a href="/contact" class="hide-mobile">Contact</a>
+        {% if session.get('user') %}
+            <a href="/mes-favoris" class="hide-mobile">❤️ Favoris</a>
+            <a href="/mes-reservations" class="hide-mobile">📋 Réservations</a>
+            {% if session.get('role') in ['agence', 'admin'] %}
+                <a href="/add">+ Publier</a>
+            {% endif %}
+            {% if session.get('role') == 'admin' %}
+                <a href="/admin">⚙️ Admin</a>
+            {% endif %}
+            <span class="nav-user">👤 {{ session['user'] }}</span>
+            <a href="/logout" class="btn-nav">Déconnexion</a>
+        {% else %}
+            <a href="/login">Connexion</a>
+            <a href="/register" class="btn-nav">S'inscrire</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- CONTENT -->
+<div class="page">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-grid">
+        <div>
+            <h3>e-NdaGabon</h3>
+            <p>La plateforme immobilière de référence au Gabon. Trouvez, comparez et réservez votre logement idéal.</p>
+        </div>
+        <div>
+            <h3>Navigation</h3>
+            <a href="/">Accueil</a>
+            <a href="/maisons">Tous les biens</a>
+            <a href="/contact">Contact</a>
+        </div>
+        <div>
+            <h3>Mon compte</h3>
+            <a href="/mes-favoris">Mes favoris</a>
+            <a href="/mes-reservations">Mes réservations</a>
+            <a href="/register">Créer un compte</a>
+        </div>
+        <div>
+            <h3>Réseaux</h3>
+            <a href="#">Instagram</a>
+            <a href="#">Facebook</a>
+            <a href="#">TikTok</a>
+            <a href="#">WhatsApp</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        © 2026 e-NdaGabon — L'immobilier au Gabon, réinventé.
+    </div>
+</footer>
+
+</body>
+</html>

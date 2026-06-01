@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Mes réservations - e-NdaGabon{% endblock %}
+
+{% block content %}
+
+<div style="max-width:1100px;margin:auto;padding:40px 20px;">
+
+    <h1 style="font-family:'Playfair Display';margin-bottom:30px;">
+        📅 Mes réservations
+    </h1>
+
+    {% if resas %}
+
+        {% for r in resas %}
+
+        <div style="background:white;padding:20px;border-radius:15px;margin-bottom:15px;box-shadow:var(--card-shadow);">
+
+            <h3>{{ maisons[r.maison_id].titre }}</h3>
+
+            <p>📞 {{ r.telephone }}</p>
+            <p>💬 {{ r.message }}</p>
+            <p>📅 {{ r.date }}</p>
+
+            <span style="color:green;font-weight:bold;">
+                {{ r.statut }}
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+        <p style="color:gray;">Aucune réservation.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

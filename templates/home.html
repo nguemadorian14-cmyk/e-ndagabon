@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}e-NdaGabon — Accueil{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+/* HERO SIMPLE ADAPTÉ À TON DESIGN PRO */
+.hero-simple{
+    height:80vh;
+    background:
+    linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),
+    url('https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1600');
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    color:white;
+    flex-direction:column;
+}
+
+.hero-simple h1{
+    font-size:55px;
+    font-weight:700;
+}
+
+.hero-simple p{
+    font-size:20px;
+    margin-top:10px;
+}
+
+/* SEARCH BOX PRO */
+.search-box{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    margin-top:30px;
+    width:80%;
+    max-width:900px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* PROPERTY CARD */
+.property-card{
+    border:none;
+    border-radius:18px;
+    overflow:hidden;
+    transition:0.3s;
+}
+
+.property-card:hover{
+    transform:translateY(-8px);
+}
+
+.property-card img{
+    height:220px;
+    object-fit:cover;
+}
+
+.section-title{
+    font-size:38px;
+    font-weight:700;
+    margin-bottom:40px;
+}
+
+</style>
+{% endblock %}
+<!-- SECTION BIENS -->
+<section class="section">
+    <h2 class="section-title">Nos biens disponibles</h2>
+
+    <div class="cards">
+
+        <!-- Maison -->
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994" alt="">
+            <div class="card-content">
+                <h3>Maison moderne</h3>
+                <p>Libreville - 4 chambres</p>
+                <div class="price">150 000 FCFA / mois</div>
+            </div>
+        </div>
+
+        <!-- Appartement -->
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267" alt="">
+            <div class="card-content">
+                <h3>Appartement Airbnb</h3>
+                <p>Centre-ville - Luxe</p>
+                <div class="price">25 000 FCFA / nuit</div>
+            </div>
+        </div>
+
+        <!-- Terrain -->
+        <div class="card">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef" alt="">
+            <div class="card-content">
+                <h3>Terrain constructible</h3>
+                <p>Zone en développement</p>
+                <div class="price">8 000 000 FCFA</div>
+            </div>
+        </div>
+
+    </div>
+</section>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admin - e-NdaGabon{% endblock %}
+
+{% block content %}
+
+<div style="max-width:1200px;margin:auto;padding:40px 20px;">
+
+    <h1 style="font-family:'Playfair Display';margin-bottom:30px;">
+        🛠️ Dashboard Admin
+    </h1>
+
+    <h2>👤 Utilisateurs</h2>
+
+    {% for u in users %}
+        <div style="background:white;padding:15px;margin-bottom:10px;border-radius:12px;">
+            {{ u.username }} - {{ u.role }}
+        </div>
+    {% endfor %}
+
+    <h2 style="margin-top:30px;">🏠 Maisons</h2>
+
+    {% for m in maisons %}
+        <div style="background:white;padding:15px;margin-bottom:10px;border-radius:12px;">
+            {{ m.titre }} - {{ m.prix }} FCFA
+        </div>
+    {% endfor %}
+
+    <h2 style="margin-top:30px;">📅 Réservations</h2>
+
+    {% for r in resas %}
+        <div style="background:white;padding:15px;margin-bottom:10px;border-radius:12px;">
+            User: {{ r.user }} | Maison ID: {{ r.maison_id }} | {{ r.statut }}
+
+            <div style="margin-top:10px;">
+                <a href="/admin/statut/{{ r.id }}/confirmé">✔ Confirmer</a> |
+                <a href="/admin/statut/{{ r.id }}/refusé">❌ Refuser</a>
+            </div>
+        </div>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

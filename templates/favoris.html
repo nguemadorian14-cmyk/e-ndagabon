@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Mes favoris - e-NdaGabon{% endblock %}
+
+{% block content %}
+
+<div style="max-width:1100px;margin:auto;padding:40px 20px;">
+
+    <h1 style="font-family:'Playfair Display';margin-bottom:30px;">
+        ❤️ Mes biens favoris
+    </h1>
+
+    {% if maisons %}
+
+    <div class="biens-grid">
+
+        {% for m in maisons %}
+        <a href="/maison/{{ m.id }}" class="bien-card">
+
+            <div class="bien-img">
+                {% if m.photos %}
+                <img src="{{ url_for('static', filename=m.photos[0].url) }}">
+                {% else %}
+                🏠
+                {% endif %}
+            </div>
+
+            <div class="bien-body">
+                <div class="bien-title">{{ m.titre }}</div>
+                <div class="bien-location">📍 {{ m.ville }}</div>
+                <div class="bien-price">{{ m.prix }} FCFA</div>
+            </div>
+
+        </a>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+        <p style="color:gray;">Aucun favori pour le moment.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

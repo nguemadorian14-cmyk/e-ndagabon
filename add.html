@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Publier un bien — e-NdaGabon{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .add-page {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+    }
+
+    .add-header { margin-bottom: 36px; }
+
+    .add-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem; color: var(--forest); margin-bottom: 6px;
+    }
+
+    .add-header p { color: var(--text-muted); }
+
+    .form-card {
+        background: var(--white);
+        border-radius: var(--radius);
+        box-shadow: var(--card-shadow);
+        padding: 36px;
+        margin-bottom: 24px;
+    }
+
+    .form-card h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.2rem; color: var(--forest);
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid var(--border);
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    .form-group { margin-bottom: 20px; }
+
+    .form-group label {
+        display: block; font-size: 0.82rem; font-weight: 600;
+        color: var(--text-muted); text-transform: uppercase;
+        letter-spacing: 0.5px; margin-bottom: 8px;
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%; padding: 12px 16px;
+        border: 1.5px solid var(--border); border-radius: 10px;
+        font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+        background: var(--cream); color: var(--text);
+        outline: none; transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        border-color: var(--forest-light);
+        background: var(--white);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 110px; }
+
+    /* Upload zone */
+    .upload-zone {
+        border: 2px dashed var(--border);
+        border-radius: 12px; padding: 36px;
+        text-align: center; cursor: pointer;
+        transition: all 0.2s; background: var(--cream);
+    }
+
+    .upload-zone:hover { border-color: var(--forest-light); background: #f0f7f2; }
+
+    .upload-zone .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .upload-zone p { color: var(--text-muted); font-size: 0.9rem; }
+    .upload-zone strong { color: var(--forest); }
+
+    .upload-zone input[type="file"] {
+        position: absolute; opacity: 0; width: 0; height: 0;
+    }
+
+    #preview-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px; margin-top: 16px;
+    }
+
+    #preview-grid img {
+        width: 100%; height: 90px; object-fit: cover;
+        border-radius: 8px; border: 2px solid var(--border);
+    }
+
+    .submit-bar {
+        display: flex; gap: 14px; align-items: center; justify-content: flex-end;
+    }
+
+    @media (max-width: 600px) {
+        .form-row { grid-template-columns: 1fr; }
+        .form-card { padding: 24px 20px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="add-page">
+    <div class="add-header">
+        <h1>Publier un bien</h1>
+        <p>Remplissez les informations pour mettre votre bien en ligne.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <!-- INFOS GENERALES -->
+        <div class="form-card">
+            <h3>📋 Informations générales</h3>
+
+            <div class="form-group">
+                <label>Titre de l'annonce</label>
+                <input type="text" name="titre" placeholder="Ex: Villa 4 chambres à Batterie IV" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Type de bien</label>
+                    <select name="type_bien" required>
+                        <option value="">Choisir...</option>
+                        <option value="villa">🏡 Villa</option>
+                        <option value="appartement">🏢 Appartement</option>
+                        <option value="terrain">🌿 Terrain</option>
+                        <option value="bureau">🏬 Bureau</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type d'offre</label>
+                    <select name="type_offre" required>
+                        <option value="">Choisir...</option>
+                        <option value="vente">💰 Vente</option>
+                        <option value="location">🔑 Location</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Ville</label>
+                    <select name="ville" required>
+                        <option value="">Choisir...</option>
+                        <option>Libreville</option>
+                        <option>Port-Gentil</option>
+                        <option>Franceville</option>
+                        <option>Oyem</option>
+                        <option>Moanda</option>
+                        <option>Mouila</option>
+                        <option>Lambaréné</option>
+                        <option>Tchibanga</option>
+                        <option>Koulamoutou</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quartier</label>
+                    <input type="text" name="quartier" placeholder="Ex: Batterie IV, Akanda...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" placeholder="Décrivez le bien : superficie, équipements, environnement..."></textarea>
+            </div>
+        </div>
+
+        <!-- DETAILS -->
+        <div class="form-card">
+            <h3>🏠 Détails du bien</h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Prix (FCFA)</label>
+                    <input type="number" name="prix" placeholder="Ex: 250000" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre de chambres</label>
+                    <input type="number" name="chambres" placeholder="Ex: 3" min="0">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Latitude (GPS)</label>
+                    <input type="number" name="latitude" step="any" placeholder="Ex: 0.3924">
+                </div>
+                <div class="form-group">
+                    <label>Longitude (GPS)</label>
+                    <input type="number" name="longitude" step="any" placeholder="Ex: 9.4536">
+                </div>
+            </div>
+        </div>
+
+        <!-- PHOTOS -->
+        <div class="form-card">
+            <h3>📸 Photos du bien</h3>
+
+            <label class="upload-zone" for="photos-input">
+                <div class="upload-icon">📷</div>
+                <p><strong>Cliquez pour ajouter des photos</strong></p>
+                <p>JPG, PNG ou WEBP — max 16 Mo par fichier</p>
+                <input type="file" name="photos" id="photos-input" multiple accept="image/*" onchange="previewPhotos(this)">
+            </label>
+
+            <div id="preview-grid"></div>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="submit-bar">
+            <a href="/maisons" class="btn btn-outline">Annuler</a>
+            <button type="submit" class="btn">🚀 Publier l'annonce</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+function previewPhotos(input) {
+    const grid = document.getElementById('preview-grid');
+    grid.innerHTML = '';
+    Array.from(input.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            grid.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+</script>
+
+{% endblock %}

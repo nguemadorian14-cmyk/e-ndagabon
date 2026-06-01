@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Réserver - e-NdaGabon{% endblock %}
+
+{% block content %}
+
+<div style="max-width:700px;margin:auto;padding:40px 20px;">
+
+    <h1 style="font-family:'Playfair Display';margin-bottom:20px;">
+        📅 Réserver : {{ maison.titre }}
+    </h1>
+
+    <div style="background:white;padding:25px;border-radius:20px;box-shadow:var(--card-shadow);">
+
+        <form method="POST">
+
+            <label>📞 Téléphone</label>
+            <input type="text" name="telephone" required style="width:100%;padding:12px;margin-bottom:15px;">
+
+            <label>💬 Message</label>
+            <textarea name="message" style="width:100%;padding:12px;height:120px;"></textarea>
+
+            <button class="btn" style="width:100%;margin-top:15px;">
+                Confirmer la réservation
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

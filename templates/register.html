@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Inscription — e-NdaGabon{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .auth-page {
+        min-height: calc(100vh - 70px);
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+        padding: 40px 24px;
+    }
+
+    .auth-card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 48px 40px;
+        width: 100%; max-width: 460px;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+    }
+
+    .auth-logo {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.6rem; color: var(--forest);
+        text-align: center; margin-bottom: 8px;
+    }
+
+    .auth-subtitle { text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 32px; }
+
+    .form-group { margin-bottom: 18px; }
+
+    .form-group label {
+        display: block; font-size: 0.82rem; font-weight: 600;
+        color: var(--text-muted); text-transform: uppercase;
+        letter-spacing: 0.5px; margin-bottom: 8px;
+    }
+
+    .form-group input, .form-group select {
+        width: 100%; padding: 12px 16px;
+        border: 1.5px solid var(--border); border-radius: 10px;
+        font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+        background: var(--cream); color: var(--text);
+        outline: none; transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        border-color: var(--forest-light);
+        background: var(--white);
+    }
+
+    .role-grid {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 10px; margin-top: 8px;
+    }
+
+    .role-option { position: relative; }
+
+    .role-option input[type="radio"] { position: absolute; opacity: 0; }
+
+    .role-label {
+        display: block; padding: 14px 12px; text-align: center;
+        border: 2px solid var(--border); border-radius: 10px;
+        cursor: pointer; transition: all 0.2s;
+        font-size: 0.88rem; font-weight: 500;
+    }
+
+    .role-option input[type="radio"]:checked + .role-label {
+        border-color: var(--forest);
+        background: var(--forest);
+        color: var(--white);
+    }
+
+    .role-label .role-icon { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+
+    .auth-card .btn { width: 100%; text-align: center; padding: 14px; font-size: 1rem; margin-top: 8px; }
+
+    .auth-link { text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-muted); }
+    .auth-link a { color: var(--forest-light); font-weight: 600; text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">🏠 e-NdaGabon</div>
+        <p class="auth-subtitle">Créez votre compte gratuitement.</p>
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                <input type="text" name="username" placeholder="Ex: jean_libreville" required>
+            </div>
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" name="password" placeholder="Minimum 6 caractères" required>
+            </div>
+            <div class="form-group">
+                <label>Je suis</label>
+                <div class="role-grid">
+                    <div class="role-option">
+                        <input type="radio" name="role" id="role-visiteur" value="visiteur" checked>
+                        <label class="role-label" for="role-visiteur">
+                            <span class="role-icon">👤</span> Visiteur
+                        </label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" name="role" id="role-agence" value="agence">
+                        <label class="role-label" for="role-agence">
+                            <span class="role-icon">🏢</span> Agence
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn">Créer mon compte</button>
+        </form>
+
+        <p class="auth-link">Déjà un compte ? <a href="/login">Se connecter</a></p>
+    </div>
+</div>
+{% endblock %}
